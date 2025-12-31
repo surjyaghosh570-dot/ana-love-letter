@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For ANA ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;height:100vh;
+    background:radial-gradient(circle at center,#3a1c1c,#000);
+    display:flex;justify-content:center;align-items:center;
+    font-family:'Georgia',serif;overflow:hidden;
+}
+body::before{
+    content:"";position:absolute;width:320px;height:320px;
+    background:radial-gradient(circle,rgba(255,180,100,.7),transparent 60%);
+    animation:flicker 3s infinite alternate;
+}
+@keyframes flicker{from{transform:scale(1);opacity:.7}to{transform:scale(1.15);opacity:1}}
+
+.lock{background:#fff;padding:25px;border-radius:15px;text-align:center;z-index:2}
+.lock input{padding:10px;border-radius:8px;border:1px solid #ccc}
+.lock button{margin-top:10px;padding:10px 20px;border:0;border-radius:8px;background:#d6336c;color:#fff;cursor:pointer}
+.hint{margin-top:8px;color:#b03060;font-style:italic}
+
+.countdown{font-size:50px;color:#ffddb0;display:none}
+
+.envelope{display:none;width:300px;height:200px;background:#f8c6d8;position:relative;cursor:pointer}
+.envelope:before{
+    content:"";position:absolute;top:0;left:0;
+    border-left:150px solid transparent;
+    border-right:150px solid transparent;
+    border-top:100px solid #f3a6c1;
+}
+.seal{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);
+    background:#d6336c;color:#fff;padding:8px 14px;border-radius:50px}
+
+.letter{position:absolute;transform:scale(0);background:#fff;padding:30px;border-radius:15px;
+    max-width:420px;text-align:center;transition:.8s}
+.letter.show{transform:scale(1)}
+h1{color:#d6336c}
+#text{font-size:16px;line-height:1.7;min-height:260px}
+
+.final-message{margin-top:20px;padding:15px;background:#fff0f5;border-radius:12px;
+    color:#b03060;opacity:0;transition:2s}
+.final-message.show{opacity:1}
+
+.buttons{margin-top:15px}
+.buttons button{padding:10px 22px;margin:8px;border:0;border-radius:20px;font-size:16px;cursor:pointer}
+.yes{background:#d6336c;color:#fff}
+.no{background:#999;color:#fff}
+
+.reaction{margin-top:10px;color:#d6336c;display:none}
+
+.tear{position:absolute;top:-10px;font-size:18px;color:#9fd3ff;animation:cry 4s linear infinite}
+@keyframes cry{0%{opacity:0}30%{opacity:1}100%{transform:translateY(100vh);opacity:0}}
+</style>
+</head>
+
+<body>
+
+<div class="lock" id="lock">
+    <h3>🔒 Secret Letter</h3>
+    <input type="password" id="pass" placeholder="DD/MM/YY"><br>
+    <button onclick="checkPassword()">Unlock</button>
+    <div class="hint">Hint: your date of birth 💖</div>
+</div>
+
+<div class="countdown" id="countdown">3</div>
+
+<div class="envelope" id="envelope" onclick="openLetter()">
+    <div class="seal">Click ❤️</div>
+</div>
+
+<div class="letter" id="letter">
+    <h1>Dear ANA ❤️</h1>
+    <div id="text"></div>
+
+    <div class="final-message" id="finalMessage">
+        <strong>
+        Agar tum muskura rahi ho is waqt…<br>
+        toh samajh lena,<br>
+        bandar ka mission successful ho gaya 💖
+        </strong>
+    </div>
+
+    <div class="buttons">
+        <button class="yes" onclick="yesClick()">YES 💍❤️</button>
+        <button class="no" onclick="noClick()">NO 🙈</button>
+    </div>
+
+    <div class="reaction" id="reaction"></div>
+</div>
+
+<audio id="music" loop>
+    <source src="https://example.com/pal-pal-dil-ke-paas.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const correctPassword="28/06/08";
+
+const message=`
+Scan karne ke liye shukriya ❤️
+
+Tujhe pata hai ana,
+aaj main bohut bohut bohut bohut bohut bohut bohut khush hu,
+kyuki aaj apne mangne ke sath sath
+main aapko pizza khila ke khush kar paya 🍕❤️
+
+Tujhe bohut sara
+thank you thank you thank you thank you thank you
+thank you thank you thank you thank you thank you,
+for coming in my life,
+for being my life partner,
+for everything jaan.
+
+Aaj ek chij bolna hai bolu kya?
+Please gussa mat hona.
+
+Pata hai jaan mujhe na kabhi kabhi
+dar lagta hai,
+kyu main itna gussa karta hu,
+itna chilla ta hu,
+mujhe dar lagta hai tujhe khone se.
+
+Maa kasam jaan,
+main tujhe mere parents se bhi zyada pyar karta hu.
+Is duniya mein maine itna pyar
+kisi ko nahi kiya.
+Hamesha saath dena.
+
+Aur haan,
+best wishes from your
+bff, pati, comrade, tera duniya.
+
+2026 tera best year hoga jaan.
+Life ka best year.
+Is saal tujhe itni khushi milegi
+ki tu saare gham bhool jayegi.
+
+Teri life khushiyon se bhar jaaye,
+aur main hamesha pray karta hu
+ki tu life mein bohut mehnat kare,
+bohut ucha ude,
+bohut saara paisa,
+izzat, naam, aish-o-aaram,
+sab kuch kamaaye,
+aur apne saare sapne poore kare.
+
+PHIR MERA SE SHAADI KAROGI NA JAAN ??? 💍❤️
+`;
+
+let i=0;
+
+function checkPassword(){
+    if(document.getElementById("pass").value===correctPassword){
+        document.getElementById("lock").style.display="none";
+        startCountdown();
+    }else alert("Galat password 💔");
+}
+
+function startCountdown(){
+    let c=3;const cd=document.getElementById("countdown");
+    cd.style.display="block";cd.innerText=c;
+    const t=setInterval(()=>{
+        c--;cd.innerText=c;
+        if(c===0){clearInterval(t);cd.style.display="none";
+            document.getElementById("envelope").style.display="block";}
+    },1000);
+}
+
+function openLetter(){
+    document.getElementById("envelope").style.display="none";
+    document.getElementById("letter").classList.add("show");
+    document.getElementById("music").play();
+    typeText();happyCry();
+}
+
+function typeText(){
+    if(i<message.length){
+        document.getElementById("text").innerHTML+=message.charAt(i++);
+        setTimeout(typeText,40);
+    }else document.getElementById("finalMessage").classList.add("show");
+}
+
+function yesClick(){
+    const r=document.getElementById("reaction");
+    r.innerHTML="Mujhe pata tha 😭❤️ Forever starts now!";
+    r.style.display="block";
+}
+
+function noClick(){
+    const r=document.getElementById("reaction");
+    r.innerHTML="Koi baat nahi… bandar hamesha pyaar karega 🐒❤️";
+    r.style.display="block";
+}
+
+function happyCry(){
+    setInterval(()=>{
+        const t=document.createElement("div");
+        t.className="tear";t.innerHTML="💧";
+        t.style.left=Math.random()*100+"vw";
+        document.body.appendChild(t);
+        setTimeout(()=>t.remove(),4000);
+    },300);
+}
+</script>
+
+</body>
+</html>
